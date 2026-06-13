@@ -6,7 +6,7 @@ CodeAssist is an educational platform that focuses on helping novice programmers
 
 ## Watch a Video Demo
 
-You can find a video demo of CodeAssist on YouTube [here](https://youtu.be/tfeOYUQJql).
+You can find a video demo of CodeAssist on YouTube [here](https://www.youtube.com/watch?v=tfeOYUQJqlI).
 
 ## Software Design
 

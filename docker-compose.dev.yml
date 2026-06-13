@@ -1,0 +1,132 @@
+# Development-only compose stack.
+# Run: docker compose -f docker-compose.dev.yml up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: codeassist-pg
+    environment:
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: ${DATABASE_NAME}
+    ports:
+      - "${DATABASE_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER} -d ${DATABASE_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: codeassist-redis
+    ports:
+      - "${REDIS_PORT}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: codeassist-backend
+    env_file:
+      - ./backend/.env
+    environment:
+      # Defaults to the self-hosted sandbox (verified).
+      # CODE_RUNNER=judge0 falls back.
+      CODE_RUNNER: ${CODE_RUNNER:-sandbox}
+      RUNNER_URL: http://runner:8000
+    ports:
+      - "8000:8000"
+    volumes:
+      # Source mount for hot-reload.
+      - ./backend:/app
+      # Named volume protects __pycache__ from polluting the host tree.
+      - backend_pycache:/app/__pycache__
+    networks:
+      # `default` keeps postgres/redis/frontend reachability; `runner_net` is
+      # the isolated link to the code runner.
+      - default
+      - runner_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      runner:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/openapi.json"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  runner:
+    build:
+      context: ./code_runner
+      dockerfile: Dockerfile
+    container_name: codeassist-runner
+    environment:
+      RUNNER_SANDBOX: none          # container-first; nsjail is the hardening upgrade
+      RUNNER_MAX_CONCURRENCY: "4"
+    networks:
+      - runner_net
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 1g
+    tmpfs:
+      # World-writable (sticky) so the non-root `runner` user (uid 10001) can
+      # create per-run scratch dirs; sized to bound a tmpfs-filling attack.
+      - /sandbox:mode=1777,size=256m
+      - /tmp:mode=1777,size=64m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: codeassist-frontend
+    network_mode: host
+    env_file:
+      - ./frontend/.env.local
+    volumes:
+      # Source mount for hot-reload.
+      - ./frontend:/app
+      # Named volume protects container's node_modules from being shadowed by host mount.
+      - frontend_node_modules:/app/node_modules
+      # Named volume keeps Next.js build cache off the host.
+      - frontend_next_cache:/app/.next
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  # Isolated backend <-> runner link. `internal: true` removes the default gateway,
+  # so student code in the runner has no route to the internet.
+  runner_net:
+    internal: true
+
+volumes:
+  postgres_data:
+  redis_data:
+  backend_pycache:
+  frontend_node_modules:
+  frontend_next_cache:

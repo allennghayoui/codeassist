@@ -1,0 +1,154 @@
+I am building a bubble sort exercise. The student implements bubble_sort(arr) in Python. The starter code prints this JSON to stdout:
+
+```json
+{
+  "array": [5, 3, 8, 1, 9, 2, 7, 4, 6],
+  "steps": [
+    { "array": [5, 3, 8, 1, 9, 2, 7, 4, 6], "comparing": [], "swapped": false },
+    { "array": [5, 3, 8, 1, 9, 2, 7, 4, 6], "comparing": [0, 1], "swapped": false },
+    { "array": [3, 5, 8, 1, 9, 2, 7, 4, 6], "comparing": [0, 1], "swapped": true }
+  ],
+  "sorted": false
+}
+```
+Build a canvas simulator that animates the sorting process step by step. Each step should show the bars, highlight the two elements being compared in blue, turn them orange when they swap, and turn everything green when sorting is complete. Show a status message at the top describing what is happening at each step.
+
+
+Title: Bubble Sort
+Maximum Grade: 100
+Difficulty Level: Hard
+Deadline: no deadline
+Simulator: Bubble Sort Simulator
+Programming Concepts: sorting
+
+=====================================================
+================== EXERCISE GIVEN ===================
+=====================================================
+
+In this exercise you will implement the Bubble Sort algorithm to sort the elements in the given array.
+
+You are given two helper functions called `compare`, `swap`, and `length` that you should use to perform the corresponding operations.
+
+Write your solution in the Solution class.
+
+===================================================
+================== STARTER CODE ===================
+===================================================
+
+import json
+
+class BubbleSortVisualizer:
+    def __init__(self, arr):
+        self._arr = arr[:]
+        self._steps = [{"array": arr[:], "comparing": [], "swapped": False}]
+
+    def compare(self, i, j) -> bool:
+        """Returns True if arr[i] > arr[j]. Records the comparison step."""
+        self._steps.append({
+            "array": self._arr[:],
+            "comparing": [i, j],
+            "swapped": False
+        })
+        return self._arr[i] > self._arr[j]
+
+    def swap(self, i, j):
+        """Swaps arr[i] and arr[j]. Records the swap step."""
+        self._arr[i], self._arr[j] = self._arr[j], self._arr[i]
+        self._steps.append({
+            "array": self._arr[:],
+            "comparing": [i, j],
+            "swapped": True
+        })
+
+    def length(self) -> int:
+        """Returns the length of the array."""
+        return len(self._arr)
+
+    def get_state(self):
+        return json.dumps({
+            "array": self._arr,
+            "steps": self._steps,
+            "sorted": self._arr == sorted(self._arr)
+        })
+
+
+visualizer = BubbleSortVisualizer([5, 3, 8, 1, 9, 2, 7, 4, 6])
+
+
+class Solution:
+    def bubble_sort(self):
+        ###### WRITE YOUR CODE BELOW ######
+        pass
+        ###### WRITE YOUR CODE ABOVE ######
+
+
+Solution().bubble_sort()
+print(visualizer.get_state())
+
+=================================================
+================== UNIT TESTS ===================
+=================================================
+
+import unittest
+import json
+
+class TestBubbleSort(unittest.TestCase):
+
+    def test_array_is_sorted(self):
+        state = json.loads(bubble_sort([5, 3, 8, 1, 9, 2, 7, 4, 6]))
+        self.assertEqual(
+            state["array"],
+            [1, 2, 3, 4, 5, 6, 7, 8, 9],
+            f"Expected sorted array but got {state['array']}"
+        )
+
+    def test_sorted_flag_is_true(self):
+        state = json.loads(bubble_sort([5, 3, 8, 1, 9, 2, 7, 4, 6]))
+        self.assertTrue(
+            state["sorted"],
+            "Expected 'sorted' to be True after sorting"
+        )
+
+    def test_steps_are_recorded(self):
+        state = json.loads(bubble_sort([5, 3, 8, 1, 9, 2, 7, 4, 6]))
+        self.assertGreater(
+            len(state["steps"]), 1,
+            "Expected multiple steps to be recorded during sorting"
+        )
+
+    def test_steps_contain_required_keys(self):
+        state = json.loads(bubble_sort([5, 3, 8, 1, 9, 2, 7, 4, 6]))
+        for step in state["steps"]:
+            self.assertIn("array", step)
+            self.assertIn("comparing", step)
+            self.assertIn("swapped", step)
+
+    def test_already_sorted_array(self):
+        state = json.loads(bubble_sort([1, 2, 3, 4, 5]))
+        self.assertEqual(state["array"], [1, 2, 3, 4, 5])
+        self.assertTrue(state["sorted"])
+
+    def test_single_element_array(self):
+        state = json.loads(bubble_sort([1]))
+        self.assertEqual(state["array"], [1])
+        self.assertTrue(state["sorted"])
+
+    def test_two_element_array(self):
+        state = json.loads(bubble_sort([2, 1]))
+        self.assertEqual(state["array"], [1, 2])
+        self.assertTrue(state["sorted"])
+
+unittest.main()
+
+
+================================================
+============== PROPOSED SOLUTION ===============
+================================================
+
+class Solution:
+    def bubble_sort(self):
+        n = visualizer.length()
+        for i in range(n):
+            for j in range(0, n - i - 1):
+                if visualizer.compare(j, j + 1):
+                    visualizer.swap(j, j + 1)

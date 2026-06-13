@@ -1,0 +1,13 @@
+from abc import ABC, abstractmethod
+
+
+class IPasswordHasher(ABC):
+
+    @abstractmethod
+    def hash_password(self, plain_password: str) -> str:
+       ...
+    
+    
+    @abstractmethod
+    def check_password(self, plain_password: str, hashed_password: str) -> bool:
+        ...

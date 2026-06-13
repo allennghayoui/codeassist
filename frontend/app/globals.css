@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 243 75% 96%;
+    --accent-foreground: 243 75% 30%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 243 75% 59%;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+
+    --card: 222 44% 14%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222 44% 14%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 243 75% 66%;
+    --primary-foreground: 222 47% 11%;
+
+    --secondary: 217 33% 20%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 33% 20%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 217 33% 24%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 63% 45%;
+    --destructive-foreground: 210 40% 98%;
+
+    --success: 142 65% 45%;
+    --success-foreground: 210 40% 98%;
+
+    --border: 217 33% 24%;
+    --input: 217 33% 24%;
+    --ring: 243 75% 66%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html, body, main {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+.hidden-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, and Opera Support */
+}
+
+.hidden-scrollbar {
+  -ms-overflow-style: none; /* Internet Explorer and MS Edge Support */
+  scrollbar-width: none; /* Firefox Support */
+}
+
+/* Change the color of the 'Reveal Password' button */
+::-ms-reveal {
+  filter: invert(100%);
+}
+
+
+input[type=datetime-local] {
+  justify-content: center;
+}
+
+input[type=date] {
+  justify-content: center;
+}
+
+input[type=date]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  display: none;
+}
+
+input[type=date]::-webkit-calendar-picker-indicator {
+  -webkit-appearance: none;
+  display: none;
+}
+
+div:has(>.tiptap) {
+  width: 100%;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.sp-console-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: start !important;
+  width: 100% !important;
+  padding-left: 1rem;
+}
+
+.sandpack-file-explorer-parent > :first-child {
+  @apply h-full;
+}
+
+.MuiMultiSectionDigitalClockSection-root::-webkit-scrollbar {
+  display: none;
+}
+
+.MuiMultiSectionDigitalClockSection-root {
+  -ms-overflow-style: none; /* Internet Explorer and MS Edge Support */
+  scrollbar-width: none; /* Firefox Support */
+}
+
+.MuiInputBase-adornedEnd {
+  background-color: white;
+}
+
+.MuiInputBase-inputAdornedEnd {
+  padding: 0;
+  @apply h-10;
+  text-align: center;
+}
